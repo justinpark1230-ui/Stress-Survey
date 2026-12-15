@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Stress Survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clinical survey instrument + statistics desk.
+   IDEA: a pressure gauge read at a clinic, then a lab report of the whole cohort.
+   PICTURE: the live stress gauge beside the form; the cohort charts on the results tab.
+   COLOUR and TYPE: sky #4fb3e8 field, white, ink #10223a, orange #ff7a1a for "under stress"; Outfit + Inter.
+   LAYOUT: sky band header with tabs, one calm form column + sticky gauge; results as figures in rows. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef6);--mute:light-dark(#5a6b80,#9fb0c4);
+--sky:light-dark(#4fb3e8,#2b7fb0);--sky2:light-dark(#e8f5fc,#11283d);--line:light-dark(#d9e3ec,#22384f);
+--hot:#ff7a1a;--cool:light-dark(#1f8fcf,#6cc3f0);--card:light-dark(#f6f9fc,#102033)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}
+.small{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--sky);color:#06192b}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:8px 0 0;max-width:60ch}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:rgba(255,255,255,.55);color:#06192b;text-decoration:none;font-weight:600}
+nav a[aria-current=page]{background:#06192b;color:#fff}
+nav a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+</style>
+<header class="band"><div class="wrap">
+  <div>
+    <h1>What makes Rutgers students stressed?</h1>
+    <p>A 10-question survey for IE 320 Engineering Statistics, Group 20. It takes about two minutes. Answers are saved anonymously to the group's dataset.</p>
+  </div>
+  <nav aria-label="Sections"><a href="#survey" id="navS">Take the survey</a><a href="#results" id="navR">Results and analysis</a></nav>
+</div></header>
+
+<style>
+#survey .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:40px;align-items:start}
+@media(max-width:860px){#survey .wrap{grid-template-columns:minmax(0,1fr)}#gaugeBox{order:-1;position:static!important}}
+form{display:grid;gap:18px}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:16px 18px 18px;margin:0;background:var(--card)}
+legend{font-family:Outfit,sans-serif;font-weight:600;font-size:18px;padding:0 6px}
+legend b{color:var(--sky);margin-right:6px}
+.hint{font-size:14px;color:var(--mute);margin:2px 0 10px}
+select,input[type=number]{font:inherit;font-size:16px;min-height:44px;width:100%;max-width:320px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.scale{display:flex;flex-wrap:wrap;gap:6px}
+.scale label{position:relative}
+.scale input{position:absolute;opacity:0;inset:0}
+.scale span{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;font-weight:600}
+.scale input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scale input:focus-visible+span{outline:3px solid var(--hot);outline-offset:2px}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px;max-width:560px}
+button{font:inherit;font-weight:600;min-height:48px;padding:0 24px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.err{color:#c2410c;font-size:14px;margin:6px 0 0}
+#gaugeBox{position:sticky;top:20px;border-radius:18px;background:var(--sky2);padding:22px}
+#gauge{width:100%;height:auto;display:block}
+#verdict{font-family:Outfit,sans-serif;font-size:32px;font-weight:700;margin:4px 0}
+#verdict.hot{color:var(--hot)}#verdict.cool{color:var(--cool)}
+#why{margin:8px 0 0;padding-left:20px;font-size:15px}
+#saved{font-size:14px;margin-top:10px}
+</style>
+<section id="survey" class="band"><div class="wrap">
+  <form id="f" novalidate>
+    <fieldset><legend><b>1</b>Which department is your major in?</legend>
+      <select id="q1" name="dept" required>
+        <option value="">Choose a department</option>
+        <option value="Engineering">School of Engineering</option>
+        <option value="Medical/Health">Medical / health (pre-med, nursing)</option>
+        <option value="Arts and Sciences">School of Arts and Sciences (SAS)</option>
+        <option value="Business">Business School</option>
+        <option value="Other">Other</option>
+      </select></fieldset>
+
+    <fieldset><legend><b>2</b>Overall, how stressed have you felt in the past month?</legend>
+      <p class="hint">Same wording as the APA Stress in America survey.</p>
+      <div class="scale" id="q2"></div>
+      <div class="ends"><span>1 = little or no stress</span><span>10 = a great deal of stress</span></div></fieldset>
+
+    <fieldset><legend><b>3</b>How often have you felt overwhelmed in the past month?</legend>
+      <div class="scale" id="q3"></div>
+      <div class="ends"><span>1 = never</span><span>5 = always</span></div></fieldset>
+
+    <fieldset><legend><b>4</b>On average, how many hours do you sleep per night?</legend>
+      <input type="number" id="q4" min="0" max="14" step="0.5" inputmode="decimal" placeholder="e.g. 6.5"></fieldset>
+
+    <fieldset><legend><b>5</b>How many credits are you taking this semester?</legend>
+      <input type="number" id="q5" min="0" max="24" step="1" inputmode="numeric" placeholder="e.g. 16"></fieldset>
+
+    <fieldset><legend><b>6</b>How many hours per week do you work at a paid job?</legend>
+      <p class="hint">Enter 0 if you don't work.</p>
+      <input type="number" id="q6" min="0" max="60" step="1" inputmode="numeric" placeholder="e.g. 10"></fieldset>
+
+    <fieldset><legend><b>7</b>How many hours per week do you study or do homework outside class?</legend>
+      <input type="number" id="q7" min="0" max="80" step="1" inputmode="numeric" placeholder="e.g. 15"></fieldset>
+
+    <fieldset><legend><b>8</b>How many hours per week do you exercise?</legend>
+      <input type="number" id="q8" min="0" max="30" step="0.5" inputmode="decimal" placeholder="e.g. 3"></fieldset>
+
+    <fieldset><legend><b>9</b>How stressed are you about money?</legend>
+      <div class="scale" id="q9"></div>
+      <div class="ends"><span>1 = not at all</span><span>5 = extremely</span></div></fieldset>
+
+    <fieldset><legend><b>10</b>How easily can you talk to friends or family when you're struggling?</legend>
+      <div class="scale" id="q10"></div>
+      <div class="ends"><span>1 = no one to talk to</span><span>5 = strong support</span></div></fieldset>
+
+    <div><button type="submit" id="submit">Submit my answers</button>
+      <p class="err" id="formErr" role="alert"></p></div>
+  </form>
+
+  <aside id="gaugeBox" aria-live="polite">
+    <h2 style="font-size:20px">Your stress assessment</h2>
+    <svg id="gauge" viewBox="0 0 300 180" role="img" aria-label="Stress gauge"></svg>
+    <div id="verdict">Waiting for answers</div>
+    <p class="small" id="verdictSub">Fill in the survey and submit to see your result.</p>
+    <ul id="why"></ul>
+    <p id="saved" class="small"></p>
+    <details class="small" style="margin-top:12px"><summary>How we classify</summary>
+      <p><b>Under Stress</b> if your overall stress rating is 7 or higher, or if it is 5–6 and you show at least 3 of these 5 warning signs:</p>
+      <ul><li>Feel overwhelmed often or always (4–5)</li><li>Sleep under 7 hours a night (CDC guideline)</li><li>Exercise under 2.5 hours a week (CDC guideline)</li><li>High financial stress (4–5)</li><li>Low social support (1–2)</li></ul>
+      <p><b>Stress-Free</b> otherwise. The 5–6 rule catches stress a student may not notice in themselves, following the "undetected stress" state in Pham (2023).</p>
+    </details>
+  </aside>
+</div></section>
+
+<style>
+#results{display:none}
+#results .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0 28px}
+.kpi{background:var(--card);border-radius:14px;padding:16px 18px}
+.kpi b{display:block;font-family:Outfit,sans-serif;font-size:clamp(28px,4vw,38px);line-height:1.1}
+.kpi span{font-size:14px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:28px;margin-top:12px}
+.panel h3{font-size:20px;margin-bottom:4px}
+.panel p{margin:4px 0 10px;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute)}
+tr.sig td{font-weight:600}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.pill.y{background:var(--hot);color:#1a0a00}.pill.n{background:var(--line);color:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+#status{padding:10px 14px;border-radius:10px;background:var(--sky2);font-size:14px}
+section h2{font-size:clamp(26px,3.6vw,34px)}
+</style>
+<section id="results" class="band"><div class="wrap">
+  <h2 id="rTitle">Results update automatically as responses arrive</h2>
+  <p id="status">Loading responses…</p>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid2">
+    <div class="panel"><h3>Q1. Overall stress level</h3><p id="q1txt"></p><div class="fig"><svg id="hist"></svg></div></div>
+    <div class="panel"><h3>Q2. Do departments differ?</h3><p id="q2txt"></p><div class="fig"><svg id="box"></svg></div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel"><h3>Stress by department</h3><div class="scroll"><table id="deptT"></table></div></div>
+    <div class="panel"><h3>One-way ANOVA</h3><p class="small">H₀: all department means are equal. α = 0.05.</p><div class="scroll"><table id="anovaT"></table></div>
+      <h3 style="margin-top:18px">Pairwise t-tests (Bonferroni)</h3><div class="scroll"><table id="pairT"></table></div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel"><h3>Q3. Which factors predict stress?</h3><p id="q3txt"></p><div class="scroll"><table id="regT"></table></div></div>
+    <div class="panel"><h3>Factor vs. stress</h3>
+      <label class="small" for="xsel">Factor</label> <select id="xsel" style="max-width:260px;margin-bottom:8px"></select>
+      <div class="fig"><svg id="scat"></svg></div><p class="small" id="scatTxt"></p></div>
+  </div>
+
+  <div class="panel" style="margin-top:24px"><h3>Q4. Do the factors differ by department?</h3>
+    <p class="small">Separate multiple regression in each department. Cells show the coefficient; orange bold marks p &lt; 0.05.</p>
+    <div class="scroll"><table id="byDeptT"></table></div></div>
+
+  <div class="panel" style="margin-top:24px"><h3>Dataset</h3>
+    <p class="small" id="srcTxt"></p>
+    <div class="tools"><button class="ghost" id="copyCsv" type="button">Copy data as CSV</button><button class="ghost" id="dlCsv" type="button" hidden>Download CSV</button><span class="small" id="copyMsg" aria-live="polite"></span></div>
+  </div>
+</div></section>
+
+<footer class="band small" style="border-top:1px solid var(--line)"><div class="wrap">IE 320 Engineering Statistics, Group 20: Justin Park (team leader), Nicholas Minch, Jaeson Shim. Survey wording for Q2 follows APA (2025); sleep and exercise cutoffs follow CDC (2026).</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FACT=[['overwhelmed','Feeling overwhelmed (1–5)'],['sleep','Sleep (hours/night)'],['credits','Credits enrolled'],['work','Paid work (hours/week)'],['study','Study (hours/week)'],['exercise','Exercise (hours/week)'],['finance','Financial stress (1–5)'],['support','Social support (1–5)']];
+const DEPTS=['Engineering','Medical/Health','Arts and Sciences','Business','Other'];
+
+/* ---------- survey scales ---------- */
+const mkScale=(id,n,name)=>{$(id).innerHTML=Array.from({length:n},(_,i)=>`<label><input type="radio" name="${name}" value="${i+1}"><span>${i+1}</span></label>`).join('')};
+mkScale('q2',10,'stress');mkScale('q3',5,'over');mkScale('q9',5,'fin');mkScale('q10',5,'sup');
+
+/* ---------- classification ---------- */
+function classify(r){
+  const signs=[];
+  if(r.overwhelmed>=4)signs.push('Feel overwhelmed often or always');
+  if(r.sleep<7)signs.push('Sleep under 7 hours a night');
+  if(r.exercise<2.5)signs.push('Exercise under 2.5 hours a week');
+  if(r.finance>=4)signs.push('High financial stress');
+  if(r.support<=2)signs.push('Low social support');
+  let under=false,reason;
+  if(r.stress>=7){under=true;reason=`Your overall stress rating is ${r.stress} out of 10 (7 or higher).`}
+  else if(r.stress>=5&&signs.length>=3){under=true;reason=`Your rating is ${r.stress}, and you show ${signs.length} of 5 warning signs, which suggests stress you may not notice.`}
+  else reason=`Your rating is ${r.stress} out of 10, with ${signs.length} of 5 warning signs.`;
+  return {under,reason,signs};
+}
+
+/* ---------- gauge ---------- */
+function drawGauge(v){
+  const g=$('gauge'),cx=150,cy=150,R=110;
+  const pt=(t,r)=>[cx-r*Math.cos(Math.PI*t),cy-r*Math.sin(Math.PI*t)];
+  let s='';
+  for(let i=0;i<10;i++){const a=pt(i/10,R),b=pt((i+1)/10,R);const c=i>=6?'var(--hot)':i>=4?'#f5b041':'var(--sky)';
+    s+=`<path d="M${a[0]} ${a[1]} A${R} ${R} 0 0 1 ${b[0]} ${b[1]}" stroke="${c}" stroke-width="22" fill="none" opacity="${v&&i<v?1:.28}"/>`}
+  for(let i=1;i<=10;i++){const p=pt((i-.5)/10,R-30);s+=`<text x="${p[0]}" y="${p[1]+4}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">${i}</text>`}
+  if(v){const t=(v-.5)/10,p=pt(t,R-12);s+=`<line x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>`}
+  s+=`<circle cx="${cx}" cy="${cy}" r="8" fill="currentColor"/>`;
+  g.innerHTML=s;
+}
+drawGauge(0);
+document.querySelectorAll('input[name=stress]').forEach(el=>el.addEventListener('change',()=>drawGauge(+el.value)));
+
+/* ---------- stats library ---------- */
+function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function betacf(a,b,x){let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;
+  for(let m=1;m<=200;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;
+  aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-12)break}return h}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b}
+const tP=(t,df)=>ibeta(df/(df+t*t),df/2,.5);              // two-sided p
+const fP=(F,d1,d2)=>F<=0?1:ibeta(d2/(d2+d1*F),d2/2,d1/2);  // upper tail
+function tCrit(df,alpha=.05){let lo=0,hi=50;for(let i=0;i<80;i++){const m=(lo+hi)/2;tP(m,df)>alpha?lo=m:hi=m}return (lo+hi)/2}
+const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const sd=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
+const fmt=(x,d=2)=>Number.isFinite(x)?x.toFixed(d):'–';
+const fp=p=>!Number.isFinite(p)?'–':p<.001?'< 0.001':p.toFixed(3);
+const fpt=p=>!Number.isFinite(p)?'–':p<.001?'< 0.001':'= '+p.toFixed(3);
+function inv(A){const n=A.length,M=A.map((r,i)=>[...r,...Array.from({length:n},(_,j)=>i===j?1:0)]);
+  for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;[M[i],M[p]]=[M[p],M[i]];const d=M[i][i];if(Math.abs(d)<1e-12)return null;
+    for(let j=0;j<2*n;j++)M[i][j]/=d;for(let r=0;r<n;r++)if(r!==i){const f=M[r][i];for(let j=0;j<2*n;j++)M[r][j]-=f*M[i][j]}}return M.map(r=>r.slice(n))}
+function ols(rows,keys){const n=rows.length,p=keys.length+1;if(n<=p+1)return null;
+  const X=rows.map(r=>[1,...keys.map(k=>r[k])]),y=rows.map(r=>r.stress);
+  const XtX=Array.from({length:p},(_,i)=>Array.from({length:p},(_,j)=>X.reduce((s,r)=>s+r[i]*r[j],0)));
+  const XtY=Array.from({length:p},(_,i)=>X.reduce((s,r,k)=>s+r[i]*y[k],0));const I=inv(XtX);if(!I)return null;
+  const b=I.map(r=>r.reduce((s,v,j)=>s+v*XtY[j],0));const yh=X.map(r=>r.reduce((s,v,j)=>s+v*b[j],0));
+  const sse=y.reduce((s,v,i)=>s+(v-yh[i])**2,0),my=mean(y),sst=y.reduce((s,v)=>s+(v-my)**2,0),df=n-p,s2=sse/df;
+  const se=I.map((r,i)=>Math.sqrt(s2*r[i])),t=b.map((v,i)=>v/se[i]),pv=t.map(v=>tP(Math.abs(v),df));
+  const r2=1-sse/sst,F=((sst-sse)/(p-1))/s2;
+  return {b,se,t,pv,r2,ar2:1-(1-r2)*(n-1)/df,F,Fp:fP(F,p-1,df),df,n}}
+
+/* ---------- data ---------- */
+let rows=[];
+function clean(d){const num=(v,lo,hi)=>{const x=Number(v);return Number.isFinite(x)&&x>=lo&&x<=hi?x:null};
+  const r={dept:DEPTS.includes(d.dept)?d.dept:'Other',stress:num(d.stress,1,10),overwhelmed:num(d.overwhelmed,1,5),sleep:num(d.sleep,0,14),credits:num(d.credits,0,24),work:num(d.work,0,60),study:num(d.study,0,80),exercise:num(d.exercise,0,30),finance:num(d.finance,1,5),support:num(d.support,1,5),source:typeof d.source==='string'?d.source.slice(0,20):'app'};
+  return Object.values(r).some(v=>v===null)?null:r}
+
+/* ---------- charts ---------- */
+const charts={};
+function chart(id,fn){const s=$(id);charts[id]=()=>{const W=s.clientWidth,H=s.clientHeight;if(W>0)s.innerHTML=fn(W,H)};new ResizeObserver(()=>charts[id]()).observe(s)}
+const axisCol='currentColor';
+chart('hist',(W,H)=>{if(!rows.length)return'';const m={l:40,r:12,t:12,b:36},w=W-m.l-m.r,h=H-m.t-m.b;
+  const c=Array(10).fill(0);rows.forEach(r=>c[Math.round(r.stress)-1]++);const mx=Math.max(...c,1),bw=w/10;
+  let s='';for(let i=0;i<10;i++){const bh=h*c[i]/mx,x=m.l+i*bw,y=m.t+h-bh;s+=`<rect x="${x+2}" y="${y}" width="${bw-4}" height="${bh}" rx="3" fill="${i>=6?'var(--hot)':'var(--sky)'}"/>`;
+    if(c[i])s+=`<text x="${x+bw/2}" y="${y-4}" font-size="11" text-anchor="middle" fill="${axisCol}">${c[i]}</text>`;s+=`<text x="${x+bw/2}" y="${H-18}" font-size="12" text-anchor="middle" fill="${axisCol}">${i+1}</text>`}
+  const mu=mean(rows.map(r=>r.stress)),xm=m.l+(mu-.5)*bw;s+=`<line x1="${xm}" y1="${m.t}" x2="${xm}" y2="${m.t+h}" stroke="${axisCol}" stroke-dasharray="4 3"/><text x="${xm+4}" y="${m.t+h*.45}" font-size="11" fill="${axisCol}">mean ${mu.toFixed(2)}</text>`;
+  const x5=m.l+4.5*bw;s+=`<line x1="${x5}" y1="${m.t}" x2="${x5}" y2="${m.t+h}" stroke="var(--hot)" stroke-dasharray="2 4"/>`;
+  s+=`<text x="${m.l+w/2}" y="${H-2}" font-size="12" text-anchor="middle" fill="${axisCol}" opacity=".7">Stress rating (1–10); orange dashes = national average 5</text>`;return s});
+chart('box',(W,H)=>{const g=groups();if(!g.length)return'';const m={l:W<520?96:150,r:16,t:10,b:30},w=W-m.l-m.r,rh=(H-m.t-m.b)/g.length,X=v=>m.l+(v-1)/9*w;
+  const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y),i=(s.length-1)*p,lo=Math.floor(i);return s[lo]+(s[Math.ceil(i)]-s[lo])*(i-lo)};
+  let s='';for(let v=1;v<=10;v++)s+=`<line x1="${X(v)}" y1="${m.t}" x2="${X(v)}" y2="${H-m.b}" stroke="var(--line)"/><text x="${X(v)}" y="${H-12}" font-size="11" text-anchor="middle" fill="${axisCol}">${v}</text>`;
+  g.forEach(([d,a],i)=>{const y=m.t+i*rh+rh/2,bh=Math.min(26,rh*.55),q1=q(a,.25),q2=q(a,.5),q3=q(a,.75),iq=q3-q1,lo=Math.max(Math.min(...a),q1-1.5*iq),hi=Math.min(Math.max(...a),q3+1.5*iq);
+    s+=`<text x="${m.l-8}" y="${y+4}" font-size="12" text-anchor="end" fill="${axisCol}">${esc(W<520?d.split(' ')[0]:d)} (${a.length})</text>`;
+    s+=`<line x1="${X(lo)}" y1="${y}" x2="${X(hi)}" y2="${y}" stroke="${axisCol}"/><rect x="${X(q1)}" y="${y-bh/2}" width="${Math.max(2,X(q3)-X(q1))}" height="${bh}" fill="var(--sky)" opacity=".85" rx="3"/><line x1="${X(q2)}" y1="${y-bh/2}" x2="${X(q2)}" y2="${y+bh/2}" stroke="#06192b" stroke-width="3"/><circle cx="${X(mean(a))}" cy="${y}" r="4" fill="var(--hot)"/>`});
+  return s});
+chart('scat',(W,H)=>{if(!rows.length)return'';const k=$('xsel').value||'sleep',xs=rows.map(r=>r[k]),m={l:40,r:14,t:12,b:34},w=W-m.l-m.r,h=H-m.t-m.b;
+  const x0=Math.min(...xs),x1=Math.max(...xs)||1,X=v=>m.l+(v-x0)/((x1-x0)||1)*w,Y=v=>m.t+h-(v-1)/9*h;
+  let s='';for(let v=1;v<=10;v+=3)s+=`<line x1="${m.l}" y1="${Y(v)}" x2="${W-m.r}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="${axisCol}">${v}</text>`;
+  rows.forEach((r,i)=>{const j=((i*7919)%11-5)/40;s+=`<circle cx="${X(r[k]+j*(x1-x0)/10)}" cy="${Y(r.stress+j)}" r="3.6" fill="var(--sky)" opacity=".7"/>`});
+  const f=ols(rows,[k]);if(f){s+=`<line x1="${X(x0)}" y1="${Y(f.b[0]+f.b[1]*x0)}" x2="${X(x1)}" y2="${Y(f.b[0]+f.b[1]*x1)}" stroke="var(--hot)" stroke-width="3"/>`;
+    const r=Math.sign(f.b[1])*Math.sqrt(Math.max(0,f.r2));$('scatTxt').textContent=`Simple regression: stress = ${fmt(f.b[0])} ${f.b[1]<0?'−':'+'} ${fmt(Math.abs(f.b[1]),3)} × ${FACT.find(x=>x[0]===k)[1]}; r = ${fmt(r)}, p ${fpt(f.pv[1])}.`}
+  s+=`<text x="${m.l}" y="${H-4}" font-size="11" fill="${axisCol}">${esc(x0)}</text><text x="${W-m.r}" y="${H-4}" font-size="11" text-anchor="end" fill="${axisCol}">${esc(x1)}</text><text x="${m.l+w/2}" y="${H-4}" font-size="12" text-anchor="middle" fill="${axisCol}" opacity=".7">${esc(FACT.find(x=>x[0]===k)[1])}</text>`;return s});
+$('xsel').innerHTML=FACT.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');$('xsel').value='sleep';$('xsel').addEventListener('change',()=>charts.scat());
+
+function groups(){const g={};rows.forEach(r=>(g[r.dept]=g[r.dept]||[]).push(r.stress));return Object.entries(g).filter(([,a])=>a.length>=2).sort((a,b)=>DEPTS.indexOf(a[0])-DEPTS.indexOf(b[0]))}
+
+/* ---------- analysis render ---------- */
+function render(){
+  const n=rows.length;
+  if(n<3){$('kpis').innerHTML='';$('status').textContent=n?`${n} response${n>1?'s':''} so far; the analysis starts at 3.`:'No responses yet. Results appear here as soon as students submit.';Object.values(charts).forEach(f=>f());return}
+  const st=rows.map(r=>r.stress),m=mean(st),s=sd(st),se=s/Math.sqrt(n),tc=tCrit(n-1),t=(m-5)/se,p=tP(Math.abs(t),n-1);
+  const u=rows.filter(r=>classify(r).under).length,ph=u/n,pe=1.96*Math.sqrt(ph*(1-ph)/n);
+  $('kpis').innerHTML=[
+    [n,'responses'],[fmt(m),`mean stress (95% CI ${fmt(m-tc*se)}–${fmt(m+tc*se)})`],
+    [Math.round(ph*100)+'%',`Under Stress (95% CI ${Math.round(Math.max(0,ph-pe)*100)}–${Math.round(Math.min(1,ph+pe)*100)}%)`],
+    [fp(p),`p-value, t = ${fmt(t)} vs. national average 5`]].map(([b,sp])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(sp)}</span></div>`).join('');
+  $('q1txt').textContent=`Mean ${fmt(m)} (SD ${fmt(s)}). One-sample t-test, H₀: μ = 5. ${p<.05?`Students are significantly ${m>5?'more':'less'} stressed than the national adult average (p ${fpt(p)}).`:`No significant difference from the national average (p ${fpt(p)}).`}`;
+  const deps=[...new Set(rows.map(r=>r.dept))];
+  $('status').textContent=`${n} responses from ${deps.length} department${deps.length>1?'s':''}. Updated ${new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}.`;
+
+  /* departments */
+  const g=groups();
+  $('deptT').innerHTML='<tr><th>Department</th><th>n</th><th>Mean</th><th>SD</th><th>95% CI</th><th>Under Stress</th></tr>'+g.map(([d,a])=>{const mm=mean(a),ss=sd(a),e=tCrit(a.length-1)*ss/Math.sqrt(a.length),us=rows.filter(r=>r.dept===d&&classify(r).under).length;
+    return `<tr><td>${esc(d)}</td><td>${a.length}</td><td>${fmt(mm)}</td><td>${fmt(ss)}</td><td>${fmt(mm-e)}–${fmt(mm+e)}</td><td>${Math.round(us/a.length*100)}%</td></tr>`}).join('');
+  if(g.length>=2){const all=g.flatMap(x=>x[1]),gm=mean(all),N=all.length,k=g.length;
+    const ssb=g.reduce((s,[,a])=>s+a.length*(mean(a)-gm)**2,0),ssw=g.reduce((s,[,a])=>{const mm=mean(a);return s+a.reduce((t,x)=>t+(x-mm)**2,0)},0);
+    const dfb=k-1,dfw=N-k,F=(ssb/dfb)/(ssw/dfw),pF=fP(F,dfb,dfw);
+    $('anovaT').innerHTML=`<tr><th>Source</th><th>SS</th><th>df</th><th>MS</th><th>F</th><th>p</th></tr><tr><td>Between departments</td><td>${fmt(ssb)}</td><td>${dfb}</td><td>${fmt(ssb/dfb)}</td><td>${fmt(F)}</td><td>${fp(pF)}</td></tr><tr><td>Within departments</td><td>${fmt(ssw)}</td><td>${dfw}</td><td>${fmt(ssw/dfw)}</td><td></td><td></td></tr><tr><td>Total</td><td>${fmt(ssb+ssw)}</td><td>${N-1}</td><td></td><td></td><td></td></tr>`;
+    $('q2txt').textContent=`One-way ANOVA: F(${dfb}, ${dfw}) = ${fmt(F)}, p ${fpt(pF)}. ${pF<.05?'Mean stress differs significantly among departments.':'No significant difference among department means.'} Box = middle 50%, line = median, dot = mean.`;
+    const pairs=[],mcount=k*(k-1)/2;for(let i=0;i<k;i++)for(let j=i+1;j<k;j++){const[a,A]=g[i],[b,B]=g[j],v1=sd(A)**2/A.length,v2=sd(B)**2/B.length,tt=(mean(A)-mean(B))/Math.sqrt(v1+v2),df=(v1+v2)**2/(v1*v1/(A.length-1)+v2*v2/(B.length-1)),pp=Math.min(1,tP(Math.abs(tt),df)*mcount);pairs.push([a,b,mean(A)-mean(B),tt,pp])}
+    $('pairT').innerHTML='<tr><th>Pair</th><th>Diff.</th><th>t</th><th>Adj. p</th><th></th></tr>'+pairs.map(([a,b,d,tt,pp])=>`<tr${pp<.05?' class="sig"':''}><td>${esc(a)} vs ${esc(b)}</td><td>${fmt(d)}</td><td>${fmt(tt)}</td><td>${fp(pp)}</td><td><span class="pill ${pp<.05?'y':'n'}">${pp<.05?'significant':'n.s.'}</span></td></tr>`).join('')}
+
+  /* regression */
+  const keys=FACT.map(x=>x[0]),R=ols(rows,keys);
+  if(R){const sd_y=sd(st),std=keys.map((k,i)=>R.b[i+1]*sd(rows.map(r=>r[k]))/sd_y);
+    const order=keys.map((k,i)=>i).sort((a,b)=>Math.abs(std[b])-Math.abs(std[a]));
+    $('regT').innerHTML='<tr><th>Factor</th><th>Coef.</th><th>SE</th><th>t</th><th>p</th><th>Std. β</th></tr>'+`<tr><td>Intercept</td><td>${fmt(R.b[0])}</td><td>${fmt(R.se[0])}</td><td>${fmt(R.t[0])}</td><td>${fp(R.pv[0])}</td><td></td></tr>`+
+      order.map(i=>`<tr${R.pv[i+1]<.05?' class="sig"':''}><td>${FACT[i][1]}</td><td>${fmt(R.b[i+1],3)}</td><td>${fmt(R.se[i+1],3)}</td><td>${fmt(R.t[i+1])}</td><td>${fp(R.pv[i+1])}</td><td>${fmt(std[i])}</td></tr>`).join('');
+    const sig=order.filter(i=>R.pv[i+1]<.05).map(i=>FACT[i][1].split(' (')[0].toLowerCase());
+    $('q3txt').textContent=`Multiple linear regression of stress on all 8 factors: R² = ${fmt(R.r2)}, adjusted R² = ${fmt(R.ar2)}, F = ${fmt(R.F)}, p ${fpt(R.Fp)}. ${sig.length?`Significant at α = 0.05, strongest first: ${sig.join(', ')}.`:'No factor is significant yet.'} Bold rows are significant; standardized β compares factors on the same scale.`}
+  else{$('regT').innerHTML='';$('q3txt').textContent='Regression needs at least 11 responses.'}
+  const byD=g.map(([d])=>[d,ols(rows.filter(r=>r.dept===d),keys)]).filter(x=>x[1]);
+  $('byDeptT').innerHTML=byD.length?'<tr><th>Factor</th>'+byD.map(([d,f])=>`<th>${esc(d)}<br><span class="small">n=${f.n}, R²=${fmt(f.r2)}</span></th>`).join('')+'</tr>'+keys.map((k,i)=>'<tr><td>'+FACT[i][1]+'</td>'+byD.map(([,f])=>`<td${f.pv[i+1]<.05?' style="font-weight:700;color:var(--hot)"':''}>${fmt(f.b[i+1],3)}</td>`).join('')+'</tr>').join(''):'<tr><td>Each department needs at least 11 responses.</td></tr>';
+
+  const src={};rows.forEach(r=>src[r.source]=(src[r.source]||0)+1);
+  $('srcTxt').textContent=`${n} usable responses. By source: ${Object.entries(src).map(([k,v])=>`${k} ${v}`).join(', ')}.`;
+  Object.values(charts).forEach(f=>f());
+}
+
+/* ---------- CSV ---------- */
+const csv=()=>['department,stress,overwhelmed,sleep,credits,work,study,exercise,finance,support,classification,source',...rows.map(r=>[`"${r.dept}"`,r.stress,r.overwhelmed,r.sleep,r.credits,r.work,r.study,r.exercise,r.finance,r.support,classify(r).under?'Under Stress':'Stress-Free',r.source].join(','))].join('\n');
+$('copyCsv').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(csv());$('copyMsg').textContent='Copied.'}catch{$('copyMsg').textContent='Copy was blocked by the browser.'}});
+
+/* ---------- routing ---------- */
+function route(){const r=location.hash==='#results';$('survey').style.display=r?'none':'';$('results').style.display=r?'block':'none';$('navS').toggleAttribute('aria-current',!r);$('navR').toggleAttribute('aria-current',r);if(r){$('navR').setAttribute('aria-current','page');Object.values(charts).forEach(f=>f())}else $('navS').setAttribute('aria-current','page')}
+addEventListener('hashchange',route);route();
+
+/* ---------- form ---------- */
+/* ---------- Google Sheet connection ----------
+   Paste the Web app URL from Apps Script (Deploy > New deployment) between the quotes. */
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbx5TxN1razJ6CjW9ZaNuO_F5sQOQ9DPZZkhRcc8uW5MbfWF_WUWESKJ118zikMgRmKg/exec';
+async function load(){
+  try{const r=await fetch(SCRIPT_URL+(SCRIPT_URL.includes('?')?'&':'?')+'t='+Date.now());const j=await r.json();if(!j.ok)throw 0;
+    rows=j.rows.map(d=>clean(d)).filter(Boolean);render()}
+  catch{$('status').textContent='The dataset could not be reached. Check your connection and reload the page.';render()}
+}
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();const val=id=>$(id).value.trim(),radio=n=>{const x=document.querySelector(`input[name=${n}]:checked`);return x?+x.value:null};
+  const raw={dept:val('q1'),stress:radio('stress'),overwhelmed:radio('over'),sleep:val('q4'),credits:val('q5'),work:val('q6'),study:val('q7'),exercise:val('q8'),finance:radio('fin'),support:radio('sup'),source:'app'};
+  for(const k of['sleep','credits','work','study','exercise'])raw[k]=raw[k]===''?null:+raw[k];
+  const r=clean(raw);if(!r||!raw.dept){$('formErr').textContent='Please answer all 10 questions with numbers in the allowed range.';return}
+  $('formErr').textContent='';const c=classify(r);drawGauge(r.stress);
+  $('verdict').textContent=c.under?'Under Stress':'Stress-Free';$('verdict').className=c.under?'hot':'cool';$('verdictSub').textContent=c.reason;
+  $('why').innerHTML=c.signs.length?c.signs.map(s=>`<li>${esc(s)}</li>`).join(''):'<li>No warning signs.</li>';
+  if(innerWidth<860)$('gaugeBox').scrollIntoView({behavior:'smooth',block:'start'});
+  $('submit').disabled=true;$('saved').textContent='Saving…';
+  try{const res=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(r)});const j=await res.json();if(!j.ok)throw 0;
+    $('saved').textContent='Saved. Thank you! See everyone’s results on the Results tab.';$('f').reset();load()}
+  catch{$('saved').textContent='Your result is shown, but it could not be saved right now. Please try again.'}
+  finally{$('submit').disabled=false}
+});
+$('dlCsv').hidden=false;
+$('dlCsv').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));a.download='stress_survey_data.csv';document.body.appendChild(a);a.click();a.remove()});
+load();setInterval(()=>{if(location.hash==='#results')load()},30000);
+}
+</script>
+</body>
+</html>
